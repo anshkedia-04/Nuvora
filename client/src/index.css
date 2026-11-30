@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #eaf2ff;
+    color: #141517;
+  }
+}
+
+/* TipTap Document Editor Canvas Typography */
+.tiptap-editor-canvas .ProseMirror {
+  outline: none;
+  min-height: 680px;
+  color: #1e293b;
+  font-size: 15.5px;
+  line-height: 1.72;
+}
+
+.tiptap-editor-canvas .ProseMirror p {
+  margin: 0 0 0.85em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror h1 {
+  font-size: 1.875rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0.4em 0 0.55em 0;
+  letter-spacing: -0.02em;
+}
+
+.tiptap-editor-canvas .ProseMirror h2 {
+  font-size: 1.375rem;
+  line-height: 1.35;
+  font-weight: 600;
+  color: #0f172a;
+  margin: 1.1em 0 0.45em 0;
+  letter-spacing: -0.015em;
+}
+
+.tiptap-editor-canvas .ProseMirror h3 {
+  font-size: 1.125rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #1e293b;
+  margin: 0.9em 0 0.4em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0 0 0.9em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0 0 0.9em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror li {
+  margin: 0.25em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror li p {
+  margin: 0;
+}
+
+.tiptap-editor-canvas .ProseMirror blockquote {
+  border-left: 3px solid #cbd5e1;
+  padding-left: 1rem;
+  color: #475569;
+  font-style: italic;
+  margin: 0.85em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror pre {
+  background-color: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.875rem;
+  overflow-x: auto;
+  margin: 0.85em 0;
+}
+
+.tiptap-editor-canvas .ProseMirror code {
+  background-color: #f1f5f9;
+  padding: 0.15em 0.35em;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+.tiptap-editor-canvas .ProseMirror pre code {
+  background: none;
+  padding: 0;
+}
+
+.tiptap-editor-canvas .ProseMirror hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 1.5rem 0;
+}
+
+.tiptap-editor-canvas .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #94a3b8;
+  pointer-events: none;
+  height: 0;
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .tiptap-editor-canvas {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .tiptap-editor-canvas .ProseMirror {
+    min-height: auto !important;
+  }
+}
