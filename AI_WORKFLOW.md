@@ -1,40 +1,28 @@
-# AI Workflow & Engineering Verification
+# AI Workflow Note — Nuvora
 
-## 1. AI Tools & Models Used
-
-- **Antigravity AI Coding Agent**: Used for architecture scaffolding, TypeScript code generation across Express/Mongoose and React/TipTap, test authoring, and documentation drafting.
-- **Groq SDK (`groq-sdk`) in Production App**: Integrated into the Ajaia Docs backend (`server/src/services/groqService.ts`, `server/src/services/aiService.ts`) using `openai/gpt-oss-120b` (configurable via `GROQ_MODEL`).
-
----
-
-## 2. How Groq Is Integrated in Ajaia Docs
-
-- **Backend-Only API Key Isolation**: `GROQ_API_KEY` is read exclusively from backend environment variables (`server/src/config/env.ts`) and never exposed to the browser bundle.
-- **Dedicated Prompt Modules (`server/src/prompts/`)**:
-  - `writingPrompts.ts`: System prompts for AI Write, Generate Ideas, Custom Prompt, Improve/Rewrite/Shorten/Expand/Simplify, Fix Grammar, Change Tone, Continue Writing, and Generate Title.
-  - `summarizationPrompts.ts`: Style-specific prompts for Short, Detailed, and Bullet Point summaries.
-  - `documentChatPrompts.ts`: Strictly grounded Q&A prompt instructing the model to answer only from document context and never fabricate missing details.
-- **Structured Output Validation & Safe TipTap Conversion**:
-  - Generation prompts request structured JSON (`{ blocks: [...] }` or `{ text: "..." }`), which is validated via Zod in `aiService.ts`, stripped of any raw HTML tags, and safely converted into TipTap JSON nodes (`heading`, `paragraph`, `bulletList`, `orderedList`) rather than injecting raw model HTML.
-- **Cost Control, Rate Limiting & Permissions**:
-  - All `/api/ai/*` endpoints require JWT authentication (`authenticate`) and per-user rate limiting (`aiRateLimiter`, 30 req/min).
-  - Document-aware AI requests verify ownership or collaborator access in MongoDB before reading document context.
-  - Viewers can ask questions and preview summaries/generations (`canApplyToDocument: false`), while only Editors and Owners can insert or replace content in the document.
-  - Request timeouts (`AbortController`), empty-input checks, context truncation limits, and friendly error mappings (`AI_NOT_CONFIGURED`, `AI_AUTH_ERROR`, `AI_RATE_LIMIT`, `AI_TIMEOUT`) protect user experience.
+## 1. AI Tools Used
+- **Antigravity AI Coding Agent**: Used for initial TypeScript scaffolding, Express/Mongoose CRUD boilerplate, TipTap editor components, test generation, and doc drafting.
+- **Groq SDK (`openai/gpt-oss-120b`)**: Integrated into the backend API (`server/src/services/groqService.ts` & `aiService.ts`) to power Nuvora's in-editor AI Writing Assistant and Document Q&A.
 
 ---
 
-## 3. Code Modified, Constrained, or Rejected
-
-- **Express v5 Type Compatibility**: Initial `req.params.id` usages failed `tsc` under `@types/express` v5; narrowed cleanly in `validateObjectId.ts` and controllers.
-- **Mongoose Duplicate Index Warning**: Removed redundant `userSchema.index({ email: 1 })` where `unique: true` already created the index.
-- **Editor Permissions Alignment**: Restricted document renaming and Trash/delete actions strictly to `owner`, and disabled AI document insertion/replacement for `viewer` roles.
-- **No Fake Collaborator or Mocked AI Responses**: Production AI routes call the official Groq SDK directly; unit/integration tests mock `groq-sdk` only inside Vitest (`server/tests/ai.test.ts` and `client/src/tests/AiAssistantPanel.test.tsx`).
+## 2. Where AI Materially Sped Up Work
+- **Multi-format parsing & export**: Quickly scaffolded converters for `.txt`, `.md`, `.html`, `.docx`, `.pdf`, `.json`, and `.csv` into TipTap JSON, plus `.docx`/Markdown/HTML export serializers.
+- **UI & component boilerplate**: Accelerated Tailwind CSS layout iteration, modal scaffolding (`ImportModal`, `ShareModal`, `ConfirmModal`), and Zustand store wiring.
+- **Test scaffolding**: Generated initial Vitest + Supertest integration cases for RBAC, Trash, and AI endpoints.
 
 ---
 
-## 4. Verification & Testing
+## 3. What AI Output Was Changed or Rejected
+- **Express v5 param types**: AI-generated `req.params.id` calls failed `tsc` under `@types/express` v5 (`string | string[]`); narrowed explicitly in `validateObjectId.ts` and controllers.
+- **Editor vs. Owner permissions**: Tightened AI-generated authorization so `editor` collaborators cannot rename or trash documents (Owner only), and `viewer` users cannot insert AI output into documents.
+- **Groq model & token budget**: Switched from `llama-3.3-70b-versatile` (unavailable on the active Groq key) to `openai/gpt-oss-120b` after querying the Groq models API, and raised `generateTitle` `max_tokens` from `80` to `400` so reasoning tokens didn't truncate titles.
+- **Production proxy & safety fixes**: Added `app.set('trust proxy', 1)` for Render rate limiting, `npm install --include=dev` in `render.yaml`, side-by-side AI panel docking (`md:static`), and strict Zod JSON validation + HTML tag stripping instead of inserting raw model HTML.
+- **No mocked AI in production**: Rejected stubbed responses; all `/api/ai/*` routes call Groq directly (mocked only inside Vitest).
 
-- **Backend TypeScript Compilation**: `npm --prefix server run build` (`tsc`)
-- **Backend Automated Tests**: `npm --prefix server test` (Vitest + Supertest + `mongodb-memory-server`) covering auth, owner CRUD, Trash/Restore, version conflict detection, RBAC, 7 import formats, and all 8 `/api/ai/*` endpoints.
-- **Frontend Production Build & Component Tests**: `npm --prefix client run build` (`tsc -b && vite build`) and `npm --prefix client test` covering `DocumentCard`, `ImportModal`, `exportDocument`, and `AiAssistantPanel`.
+---
+
+## 4. How Implementation Was Verified
+- **Automated Tests**: `14/14` backend tests (Vitest + Supertest + `mongodb-memory-server`) and `8/8` frontend tests (Vitest + React Testing Library) passing.
+- **Production Builds**: `tsc` (server) and `tsc -b && vite build` (client) passing with zero errors.
+- **Live E2E QA**: Tested directly on `https://nuvora-ruby.vercel.app` + `https://nuvora-api-hq25.onrender.com` + MongoDB Atlas (registration, demo login, live Groq AI generation, reload persistence, sharing search, Trash/Restore, and Viewer read-only enforcement).

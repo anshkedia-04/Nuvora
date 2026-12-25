@@ -14,5 +14,19 @@
     "test:server": "npm --prefix server test",
     "test:client": "npm --prefix client test",
     "test": "npm --prefix server test && npm --prefix client test"
-  }
+  },
+  "main": "index.js",
+  "devDependencies": {},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/anshkedia-04/Nuvora.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/anshkedia-04/Nuvora/issues"
+  },
+  "homepage": "https://github.com/anshkedia-04/Nuvora#readme"
 }

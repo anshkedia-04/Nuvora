@@ -1,1 +1,4 @@
-Walkthrough video URL: [Pending recording - add Loom/YouTube link before final submission]
+Walkthrough Video URL:
+https://www.loom.com/share/b8b6b8b2028e4dd3823be91acd6624d2
+
+Live App URL: https://nuvora-ruby.vercel.app

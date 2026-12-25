@@ -4,6 +4,10 @@
 
 Nuvora is a lightweight, AI-native collaborative document management platform inspired by Google Docs, Notion, and Linear. Users can create, edit, format, organize, import, export, and share rich-text documents with role-based permissions and Groq-powered writing assistance.
 
+- **Live App**: https://nuvora-ruby.vercel.app
+- **Backend Health Check**: https://nuvora-api-hq25.onrender.com/api/health
+- **GitHub Repository**: https://github.com/anshkedia-04/Nuvora
+
 ---
 
 ## Features
