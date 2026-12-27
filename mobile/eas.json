@@ -14,13 +14,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://nuvora-api-hq25.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://nuvora-api-gamma.vercel.app/api"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://nuvora-api-hq25.onrender.com/api"
+        "EXPO_PUBLIC_API_URL": "https://nuvora-api-gamma.vercel.app/api"
       }
     }
   },

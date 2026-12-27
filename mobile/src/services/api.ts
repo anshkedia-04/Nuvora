@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { getStoredItem, removeStoredItem, TOKEN_STORAGE_KEY } from '../utils/storage';
 
-const DEFAULT_API_URL = 'https://nuvora-api-hq25.onrender.com/api';
+const DEFAULT_API_URL = 'https://nuvora-api-gamma.vercel.app/api';
 
 export const API_BASE_URL = (
   process.env.EXPO_PUBLIC_API_URL || DEFAULT_API_URL
