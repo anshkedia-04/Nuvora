@@ -1,4 +1,3 @@
-import { Expo, ExpoPushMessage } from 'expo-server-sdk';
 import { waitUntil } from '@vercel/functions';
 import mongoose from 'mongoose';
 import { env } from '../config/env';
@@ -6,9 +5,13 @@ import { Notification, NotificationType } from '../models/Notification';
 import { PushSubscription } from '../models/PushSubscription';
 import { INotificationPreferences, User } from '../models/User';
 
-const expo = new Expo();
-
+type ExpoModule = typeof import('expo-server-sdk');
+type ExpoInstance = InstanceType<ExpoModule['Expo']>;
+type ExpoPushMessage = import('expo-server-sdk').ExpoPushMessage;
 type WebPushModule = typeof import('web-push');
+
+let expoModulePromise: Promise<ExpoModule> | null = null;
+let expoClient: ExpoInstance | null = null;
 let webPushPromise: Promise<WebPushModule> | null = null;
 let webPushConfigured = false;
 
@@ -17,6 +20,17 @@ const nativeImport = new Function(
   'specifier',
   'return import(specifier)'
 ) as <T>(specifier: string) => Promise<T>;
+
+async function getExpo(): Promise<{ Expo: ExpoModule['Expo']; client: ExpoInstance }> {
+  if (!expoModulePromise) {
+    expoModulePromise = nativeImport<ExpoModule>('expo-server-sdk');
+  }
+  const mod = await expoModulePromise;
+  if (!expoClient) {
+    expoClient = new mod.Expo();
+  }
+  return { Expo: mod.Expo, client: expoClient };
+}
 
 export function isWebPushConfigured(): boolean {
   return Boolean(env.vapidPublicKey && env.vapidPrivateKey && env.vapidSubject);
@@ -150,6 +164,7 @@ export async function sendNotification(input: SendNotificationInput): Promise<vo
 
     // 2. Expo Mobile Push delivery
     if (mobileSubs.length > 0) {
+      const { Expo, client: expo } = await getExpo();
       const messages: ExpoPushMessage[] = [];
       const tokenToSubId = new Map<string, mongoose.Types.ObjectId>();
 
