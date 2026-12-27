@@ -33,6 +33,7 @@ import { DocumentCard } from '../components/dashboard/DocumentCard';
 import { ImportModal } from '../components/dashboard/ImportModal';
 import { ShareModal } from '../components/sharing/ShareModal';
 import { ConfirmModal } from '../components/common/ConfirmModal';
+import { NotificationBell } from '../components/common/NotificationBell';
 
 const NAV_ITEMS: Array<{
   id: DocumentFilter;
@@ -401,6 +402,9 @@ export function DashboardPage() {
               >
                 <Upload className="h-4 w-4" />
               </button>
+
+              {/* Notification Bell */}
+              <NotificationBell />
 
               {/* Primary Dark Pill Create Button */}
               <button

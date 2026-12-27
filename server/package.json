@@ -8,14 +8,17 @@
     "build": "tsc",
     "start": "node dist/server.js",
     "seed": "tsx src/utils/seed.ts",
+    "clear-db": "tsx src/utils/clearDb.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
+    "@vercel/functions": "^4.0.8",
     "ajaia-docs": "file:..",
     "bcryptjs": "^2.4.3",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
+    "expo-server-sdk": "^8.1.0",
     "express": "^4.21.2",
     "express-rate-limit": "^8.7.5",
     "groq-sdk": "^1.6.0",
@@ -26,6 +29,7 @@
     "multer": "^1.4.5-lts.1",
     "node-html-parser": "^9.0.7",
     "pdf-parse": "^2.4.5",
+    "web-push": "^4.0.0",
     "zod": "^3.24.1"
   },
   "devDependencies": {
@@ -36,6 +40,7 @@
     "@types/multer": "^1.4.12",
     "@types/node": "^22.10.7",
     "@types/supertest": "^6.0.2",
+    "@types/web-push": "^3.6.4",
     "docx": "^9.16.2",
     "mongodb-memory-server": "^10.1.4",
     "supertest": "^7.0.0",

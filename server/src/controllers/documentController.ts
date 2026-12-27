@@ -14,6 +14,10 @@ import {
 import { AppError } from '../utils/errors';
 import { parseFileToTipTap } from '../utils/tiptapParser';
 import { SUPPORTED_IMPORT_EXTENSIONS } from '../middleware/upload';
+import {
+  fireAndForgetDocumentUpdateNotifications,
+  fireAndForgetNotification,
+} from '../services/notificationService';
 
 const tipTapContentSchema = z
   .object({
@@ -303,6 +307,21 @@ export async function updateDocument(
     await doc.save();
     const populated = await populateDocument(doc._id);
 
+    const collaboratorIds = [
+      extractIdString(doc.owner),
+      ...doc.sharedWith.map((entry) => extractIdString(entry.userId)),
+    ].filter((id) => id && id !== currentUserId);
+
+    if (collaboratorIds.length > 0) {
+      fireAndForgetDocumentUpdateNotifications({
+        documentId: doc._id.toString(),
+        documentTitle: doc.title,
+        actorId: currentUserId,
+        actorName: req.user!.name,
+        recipientIds: collaboratorIds,
+      });
+    }
+
     res.status(200).json({
       success: true,
       data: {
@@ -345,10 +364,24 @@ export async function renameDocument(
       );
     }
 
+    const previousTitle = doc.title;
     doc.title = parsed.title;
     doc.version = (doc.version ?? 1) + 1;
     await doc.save();
     const populated = await populateDocument(doc._id);
+
+    if (previousTitle !== parsed.title && doc.sharedWith.length > 0) {
+      for (const entry of doc.sharedWith) {
+        fireAndForgetNotification({
+          userId: extractIdString(entry.userId),
+          actorId: currentUserId,
+          documentId: doc._id,
+          type: 'doc_renamed',
+          title: 'Document renamed',
+          body: `${req.user!.name} renamed "${previousTitle}" to "${parsed.title}".`,
+        });
+      }
+    }
 
     res.status(200).json({
       success: true,
@@ -399,6 +432,20 @@ export async function deleteDocument(
     await doc.save();
     const populated = await populateDocument(doc._id);
 
+    if (doc.sharedWith.length > 0) {
+      for (const entry of doc.sharedWith) {
+        fireAndForgetNotification({
+          userId: extractIdString(entry.userId),
+          actorId: currentUserId,
+          documentId: doc._id,
+          type: 'doc_deleted',
+          title: 'Document moved to Trash',
+          body: `${req.user!.name} moved "${doc.title}" to Trash.`,
+          url: '/',
+        });
+      }
+    }
+
     res.status(200).json({
       success: true,
       data: {
@@ -435,6 +482,19 @@ export async function restoreDocument(
     doc.deletedAt = null;
     await doc.save();
     const populated = await populateDocument(doc._id);
+
+    if (doc.sharedWith.length > 0) {
+      for (const entry of doc.sharedWith) {
+        fireAndForgetNotification({
+          userId: extractIdString(entry.userId),
+          actorId: currentUserId,
+          documentId: doc._id,
+          type: 'doc_restored',
+          title: 'Document restored',
+          body: `${req.user!.name} restored "${doc.title}" from Trash.`,
+        });
+      }
+    }
 
     res.status(200).json({
       success: true,
@@ -512,6 +572,18 @@ export async function shareDocument(
     await doc.save();
     const populated = await populateDocument(doc._id);
 
+    const isUpdate = existingIndex >= 0;
+    fireAndForgetNotification({
+      userId: targetUser._id,
+      actorId: currentUserId,
+      documentId: doc._id,
+      type: isUpdate ? 'permission_changed' : 'doc_shared',
+      title: isUpdate ? 'Permission updated' : 'Document shared with you',
+      body: isUpdate
+        ? `${req.user!.name} changed your access on "${doc.title}" to ${parsed.permission}.`
+        : `${req.user!.name} shared "${doc.title}" with you as ${parsed.permission}.`,
+    });
+
     res.status(200).json({
       success: true,
       data: {
@@ -586,6 +658,15 @@ export async function updateSharePermission(
     await doc.save();
     const populated = await populateDocument(doc._id);
 
+    fireAndForgetNotification({
+      userId: String(req.params.userId),
+      actorId: currentUserId,
+      documentId: doc._id,
+      type: 'permission_changed',
+      title: 'Permission updated',
+      body: `${req.user!.name} changed your access on "${doc.title}" to ${parsed.permission}.`,
+    });
+
     res.status(200).json({
       success: true,
       data: {
@@ -623,6 +704,16 @@ export async function removeShare(req: Request, res: Response, next: NextFunctio
 
     await doc.save();
     const populated = await populateDocument(doc._id);
+
+    fireAndForgetNotification({
+      userId: String(req.params.userId),
+      actorId: currentUserId,
+      documentId: doc._id,
+      type: 'access_removed',
+      title: 'Access removed',
+      body: `${req.user!.name} removed your access to "${doc.title}".`,
+      url: '/',
+    });
 
     res.status(200).json({
       success: true,

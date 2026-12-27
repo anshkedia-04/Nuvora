@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Nuvora",
+    "slug": "nuvora",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/nuvora-logo.jpg",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./assets/nuvora-logo.jpg",
+      "resizeMode": "contain",
+      "backgroundColor": "#FFFFFF"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.nuvora.docs"
+    },
+    "android": {
+      "package": "com.nuvora.docs",
+      "adaptiveIcon": {
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/nuvora-logo.jpg"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/nuvora-logo.jpg"
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-document-picker",
+      "expo-sharing",
+      "expo-notifications",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Nuvora to access your photos to set your profile picture.",
+          "cameraPermission": "Allow Nuvora to use the camera to take your profile picture."
+        }
+      ]
+    ]
+  }
+}

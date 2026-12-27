@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { TOKEN_STORAGE_KEY } from '../services/api';
 import { authService } from '../services/authService';
+import { notificationService } from '../services/notificationService';
 import { User } from '../types';
 
 interface AuthState {
@@ -51,6 +52,7 @@ export const useAuthStore = create<AuthState>((set) => ({
   },
 
   logout: () => {
+    void notificationService.disableWebPush();
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     set({ token: null, user: null, isInitialized: true });
   },

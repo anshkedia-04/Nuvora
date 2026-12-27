@@ -13,4 +13,7 @@ export const env = {
   groqApiKey: (process.env.GROQ_API_KEY || '').trim(),
   groqModel: (process.env.GROQ_MODEL || 'openai/gpt-oss-120b').trim(),
   groqTimeoutMs: Number(process.env.GROQ_TIMEOUT_MS || 25000),
+  vapidPublicKey: (process.env.VAPID_PUBLIC_KEY || '').trim(),
+  vapidPrivateKey: (process.env.VAPID_PRIVATE_KEY || '').trim(),
+  vapidSubject: (process.env.VAPID_SUBJECT || 'mailto:noreply@nuvora.app').trim(),
 };
