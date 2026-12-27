@@ -1,7 +1,6 @@
 import path from 'path';
 import mammoth from 'mammoth';
 import { HTMLElement, Node as HtmlNode, NodeType, parse as parseHtml } from 'node-html-parser';
-import { PDFParse } from 'pdf-parse';
 import { EMPTY_TIPTAP_DOC, TipTapNode } from '../models/Document';
 import { AppError } from './errors';
 
@@ -411,6 +410,11 @@ export async function convertDocxToTipTap(buffer: Buffer): Promise<TipTapNode> {
  * Converts PDF (.pdf) buffer into TipTap JSON by extracting document text.
  */
 export async function convertPdfToTipTap(buffer: Buffer): Promise<TipTapNode> {
+  // Lazy-load pdf-parse so serverless cold starts don't crash when @napi-rs/canvas is unavailable
+  if (typeof (globalThis as Record<string, unknown>).DOMMatrix === 'undefined') {
+    (globalThis as Record<string, unknown>).DOMMatrix = class DOMMatrix {};
+  }
+  const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({ data: buffer });
   try {
     const parsed = await parser.getText();
