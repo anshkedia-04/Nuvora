@@ -1,4 +1,3 @@
-import webpush from 'web-push';
 import { Expo, ExpoPushMessage } from 'expo-server-sdk';
 import { waitUntil } from '@vercel/functions';
 import mongoose from 'mongoose';
@@ -9,18 +8,33 @@ import { INotificationPreferences, User } from '../models/User';
 
 const expo = new Expo();
 
+type WebPushModule = typeof import('web-push');
+let webPushPromise: Promise<WebPushModule> | null = null;
 let webPushConfigured = false;
+
+// Preserve native ESM dynamic import() when TypeScript compiles to CommonJS
+const nativeImport = new Function(
+  'specifier',
+  'return import(specifier)'
+) as <T>(specifier: string) => Promise<T>;
 
 export function isWebPushConfigured(): boolean {
   return Boolean(env.vapidPublicKey && env.vapidPrivateKey && env.vapidSubject);
 }
 
-function ensureWebPushConfigured(): boolean {
-  if (webPushConfigured) return true;
-  if (!isWebPushConfigured()) return false;
-  webpush.setVapidDetails(env.vapidSubject, env.vapidPublicKey, env.vapidPrivateKey);
-  webPushConfigured = true;
-  return true;
+async function getConfiguredWebPush(): Promise<WebPushModule | null> {
+  if (!isWebPushConfigured()) return null;
+  if (!webPushPromise) {
+    webPushPromise = nativeImport<WebPushModule & { default?: WebPushModule }>('web-push').then(
+      (mod) => mod.default ?? mod
+    );
+  }
+  const wp = await webPushPromise;
+  if (!webPushConfigured) {
+    wp.setVapidDetails(env.vapidSubject, env.vapidPublicKey, env.vapidPrivateKey);
+    webPushConfigured = true;
+  }
+  return wp;
 }
 
 // Cooldown map to prevent autosave spam for doc_updated notifications (5 minutes per doc+recipient)
@@ -97,7 +111,8 @@ export async function sendNotification(input: SendNotificationInput): Promise<vo
     const tasks: Promise<unknown>[] = [];
 
     // 1. Web Push delivery
-    if (webSubs.length > 0 && ensureWebPushConfigured()) {
+    const webpush = webSubs.length > 0 ? await getConfiguredWebPush() : null;
+    if (webSubs.length > 0 && webpush) {
       const payload = JSON.stringify({
         notificationId: created._id.toString(),
         type: input.type,
